@@ -36,14 +36,54 @@ let lastReportMd = "";
 
 
 function mdToHtml(md) {
-  return esc(md)
-    .replace(/^### (.*)$/gm, "<h3>$1</h3>")
-    .replace(/^## (.*)$/gm, "<h2>$1</h2>")
-    .replace(/^# (.*)$/gm, "<h2>$1</h2>")
+  const lines = esc(md).split("\n");
+  const out = [];
+  let i = 0;
+  const inline = (t) => t
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/^- (.*)$/gm, "• $1")
-    .replace(/\n{2,}/g, "</p><p>").replace(/\n/g, "<br>");
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+  while (i < lines.length) {
+    const line = lines[i];
+    // bảng markdown
+    if (/^\|.*\|$/.test(line.trim()) && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) {
+      const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      let html = "<table><thead><tr>" + cells(line).map(c => `<th>${inline(c)}</th>`).join("") + "</tr></thead><tbody>";
+      i += 2;
+      while (i < lines.length && /^\|.*\|$/.test(lines[i].trim())) {
+        html += "<tr>" + cells(lines[i]).map(c => `<td>${inline(c)}</td>`).join("") + "</tr>";
+        i++;
+      }
+      out.push(html + "</tbody></table>");
+      continue;
+    }
+    if (/^&gt;\s?/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^&gt;\s?/.test(lines[i])) { buf.push(lines[i].replace(/^&gt;\s?/, "")); i++; }
+      out.push(`<blockquote>${inline(buf.join(" "))}</blockquote>`);
+      continue;
+    }
+    if (/^#{1,3}\s/.test(line)) {
+      const level = line.match(/^#+/)[0].length;
+      out.push(`<h${level === 1 ? 2 : level}>${inline(line.replace(/^#+\s/, ""))}</h${level === 1 ? 2 : level}>`);
+      i++; continue;
+    }
+    if (/^-{3,}$/.test(line.trim())) { out.push("<hr>"); i++; continue; }
+    if (/^\s*-\s/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^\s*-\s/.test(lines[i])) { buf.push(lines[i].replace(/^\s*-\s/, "")); i++; }
+      out.push("<ul>" + buf.map(b => `<li>${inline(b)}</li>`).join("") + "</ul>");
+      continue;
+    }
+    if (/^\s*\d+\.\s/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^\s*\d+\.\s/.test(lines[i])) { buf.push(lines[i].replace(/^\s*\d+\.\s/, "")); i++; }
+      out.push("<ol>" + buf.map(b => `<li>${inline(b)}</li>`).join("") + "</ol>");
+      continue;
+    }
+    if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+    i++;
+  }
+  return out.join("\n");
 }
 
 /* ---------- lịch sử ---------- */

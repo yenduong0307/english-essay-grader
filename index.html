@@ -81,31 +81,8 @@
       <button id="clearBtn" type="button" class="ghost">Xóa hết</button>
     </div>
 
-    <details class="ai-box">
-      <summary>🤖 Chế độ AI chấm sâu hơn (tùy chọn — cần API key của bạn)</summary>
-      <p class="muted small">
-        Không có key vẫn chấm được bằng bộ phân tích có sẵn trong trang.
-        Nếu bạn có API key tương thích OpenAI, dán vào đây để AI chấm chi tiết từng câu.
-        Key chỉ lưu trên trình duyệt của bạn (nếu bạn tick lưu), không gửi về máy chủ nào khác ngoài địa chỉ API bạn nhập.
-      </p>
-      <div class="row wrap gap">
-        <label class="field grow">
-          <span>API key</span>
-          <input id="apiKey" type="password" placeholder="sk-…" autocomplete="off">
-        </label>
-        <label class="field grow">
-          <span>Địa chỉ API</span>
-          <input id="apiBase" type="url" value="https://api.openai.com/v1">
-        </label>
-        <label class="field">
-          <span>Model</span>
-          <input id="apiModel" type="text" value="gpt-4o-mini">
-        </label>
-      </div>
-      <label class="check"><input id="saveKey" type="checkbox"> Lưu key trên trình duyệt này</label>
-    </details>
-
-    <button id="gradeBtn" type="button" class="primary">🐱 Chấm bài cho tôi</button>
+    <button id="gradeBtn" type="button" class="primary">🐱 Gửi cho Béo chấm</button>
+    <p class="muted small">Bấm nút này sẽ mở GitHub với bài của bạn đã điền sẵn — bạn bấm <strong>Submit new issue</strong> ở đó để xác nhận gửi (GitHub bắt xác nhận, Béo không bỏ qua được). Bài gửi sẽ hiện <strong>công khai</strong> trên GitHub của bạn. Béo nhận được sẽ tự chấm và kết quả hiện ngay tại trang này, thường trong vài phút.</p>
     <p id="gradeStatus" class="muted" role="status"></p>
   </section>
 
@@ -113,9 +90,9 @@
     <div id="emptyResult" class="empty">
       <p class="empty-icon">📝</p>
       <h2>Kết quả chấm sẽ hiện ở đây</h2>
-      <p class="muted">Dán bài hoặc tải file lên rồi bấm <strong>Chấm bài cho tôi</strong>.<br>
-      Bạn sẽ nhận band ước tính theo 4 tiêu chí IELTS, chỗ nào đang kéo điểm xuống,
-      và gợi ý sửa theo kiểu chọn A / B (★ là cách Béo khuyên dùng).</p>
+      <p class="muted">Dán bài hoặc tải file lên rồi bấm <strong>Gửi cho Béo chấm</strong>.<br>
+      Chính Béo sẽ đọc và chấm theo 4 tiêu chí IELTS, chỉ chỗ đang kéo điểm xuống
+      và gợi ý sửa theo kiểu chọn A / B (★ là cách Béo khuyên dùng) — không phải máy chấm tự động.</p>
     </div>
     <div id="result" class="hidden"></div>
     <div id="resultActions" class="row wrap gap hidden">

@@ -301,7 +301,7 @@ document.querySelectorAll(".main-tab").forEach(tab =>
 
 /* ---------- gửi cho Béo chấm qua GitHub Issue ---------- */
 const REPO = "yenduong0307/english-essay-grader";
-const SUBMIT_ENDPOINT = ""; // địa chỉ Cloudflare Worker gửi bài 1 nút bấm (Béo gắn khi cài xong)
+const SUBMIT_ENDPOINT = "https://beo-cham-bai-submit.yenduong0307.workers.dev"; // địa chỉ Cloudflare Worker gửi bài 1 nút bấm (Béo gắn khi cài xong)
 let pollTimer = null;
 
 function makeCode() {

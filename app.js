@@ -333,15 +333,38 @@ function showWaiting(code, switchTab = true) {
     </div>`;
 }
 
+function showGraded(body, number, url) {
+  clearInterval(pollTimer); pollTimer = null;
+  try { localStorage.removeItem("beo-grader-pending"); } catch (_) {}
+  lastReportMd = body;
+  els.result.innerHTML = renderReport(body) + `
+    <p class="muted small">Kết quả cũng nằm tại <a href="${esc(url)}" target="_blank" rel="noopener">bài số ${number} trên GitHub</a>.</p>`;
+  els.actions.classList.remove("hidden");
+  els.gradeStatus.textContent = "✓ Béo chấm xong rồi đó!";
+  if ($("resultCard").classList.contains("hidden")) $("resultBadge").classList.remove("hidden");
+  saveHistory({ when: new Date().toLocaleString("vi-VN"), task: TASK_LABEL[els.taskType.value],
+    band: "Béo chấm", words: wordsOf(els.essay.value).length });
+  return true;
+}
+
 async function pollForResult(code) {
   const note = () => document.getElementById("pollNote");
   try {
+    if (SUBMIT_ENDPOINT) {
+      const wr = await fetch(`${SUBMIT_ENDPOINT}/result?code=${encodeURIComponent(code)}`);
+      if (wr.ok) {
+        const w = await wr.json();
+        if (!w.found) { if (note()) note().textContent = "Béo đang nhận bài, trang sẽ tự kiểm tra lại sau 15 giây."; return false; }
+        if (!w.graded) { if (note()) note().textContent = `Béo đã nhận bài rồi (bài số ${w.number}). Đang chấm, chờ chút nhé…`; return false; }
+        return showGraded(w.graded, w.number, w.url);
+      }
+    }
     const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=all&per_page=30&sort=created&direction=desc`);
     if (!r.ok) throw new Error("api " + r.status);
     const issues = await r.json();
     const issue = issues.find(i => !i.pull_request && (i.title || "").includes(code));
     if (!issue) {
-      if (note()) note().textContent = "Béo đang nhận bài, trang sẽ tự kiểm tra lại sau 10 giây.";
+      if (note()) note().textContent = "Béo đang nhận bài, trang sẽ tự kiểm tra lại sau 15 giây.";
       return false;
     }
     if (note()) note().innerHTML = `Béo đã nhận bài rồi (issue #${issue.number}). Đang chấm, chờ chút nhé…`;
@@ -350,19 +373,9 @@ async function pollForResult(code) {
     const comments = await cr.json();
     const graded = [...comments].reverse().find(c => (c.body || "").includes("BÉO ĐÃ CHẤM"));
     if (!graded) return false;
-    clearInterval(pollTimer); pollTimer = null;
-    try { localStorage.removeItem("beo-grader-pending"); } catch (_) {}
-    lastReportMd = graded.body;
-    els.result.innerHTML = renderReport(graded.body) + `
-      <p class="muted small">Kết quả cũng nằm tại <a href="${esc(issue.html_url)}" target="_blank" rel="noopener">issue #${issue.number} trên GitHub</a>.</p>`;
-    els.actions.classList.remove("hidden");
-    els.gradeStatus.textContent = "✓ Béo chấm xong rồi đó!";
-    if ($("resultCard").classList.contains("hidden")) $("resultBadge").classList.remove("hidden");
-    saveHistory({ when: new Date().toLocaleString("vi-VN"), task: TASK_LABEL[els.taskType.value],
-      band: "Béo chấm", words: wordsOf(els.essay.value).length });
-    return true;
+    return showGraded(graded.body, issue.number, issue.html_url);
   } catch (_) {
-    if (note()) note().textContent = "Chưa kiểm tra được (mạng/GitHub bận), trang sẽ thử lại sau 10 giây.";
+    if (note()) note().textContent = "Chưa kiểm tra được (mạng/GitHub bận), trang sẽ thử lại sau 15 giây.";
     return false;
   }
 }
@@ -371,7 +384,7 @@ function startPolling(code, switchTab = true) {
   showWaiting(code, switchTab);
   clearInterval(pollTimer);
   pollForResult(code);
-  pollTimer = setInterval(() => pollForResult(code), 10000);
+  pollTimer = setInterval(() => pollForResult(code), 15000);
 }
 
 els.gradeBtn.addEventListener("click", async () => {

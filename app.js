@@ -86,6 +86,121 @@ function mdToHtml(md) {
   return out.join("\n");
 }
 
+
+/* ---------- report báo cáo có biểu đồ ---------- */
+
+function parseScores(md) {
+  const overallM = md.match(/Band ước tính:\s*([\d.]+)/i);
+  const targetM = md.match(/mục tiêu\s*([\d.]+)/i);
+  const codeM = md.match(/BEO-[A-Z0-9]{6}/);
+  const criteria = [];
+  for (const line of md.split("\n")) {
+    const m = line.match(/^\|\s*\*\*(.+?)\*\*\s*\|\s*\*\*([\d.]+)\*\*\s*\|\s*(.+?)\s*\|$/);
+    if (!m) continue;
+    const subs = m[3].split("·").map(part => {
+      const sm = part.trim().match(/^(.*?)\s+([\d.]+)$/);
+      return sm ? { label: sm[1], score: parseFloat(sm[2]) } : null;
+    }).filter(Boolean);
+    criteria.push({ name: m[1], score: parseFloat(m[2]), subs });
+  }
+  return {
+    overall: overallM ? parseFloat(overallM[1]) : null,
+    target: targetM ? parseFloat(targetM[1]) : null,
+    code: codeM ? codeM[0] : "",
+    criteria: criteria.slice(0, 4),
+  };
+}
+
+function radarSvg(criteria, target) {
+  if (criteria.length < 4) return "";
+  const cx = 110, cy = 100, R = 72;
+  const pt = (i, v) => {
+    const a = -Math.PI / 2 + i * Math.PI / 2;
+    const r = R * Math.min(v, 9) / 9;
+    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+  };
+  const ring = (v) => [0, 1, 2, 3].map(i => pt(i, v)).join(" ");
+  const labels = ["TR", "CC", "LR", "GRA"];
+  const labelPos = [[cx, cy - R - 10], [cx + R + 16, cy + 4], [cx, cy + R + 18], [cx - R - 16, cy + 4]];
+  return `<svg viewBox="0 0 220 205" class="radar" role="img" aria-label="Biểu đồ radar 4 tiêu chí">
+    ${[3, 6, 9].map(v => `<polygon points="${ring(v)}" fill="none" stroke="#f3d3df" stroke-width="1"/>`).join("")}
+    ${target ? `<polygon points="${ring(target)}" fill="none" stroke="#b9a7d9" stroke-width="1.6" stroke-dasharray="5 4"/>` : ""}
+    <polygon points="${criteria.map((c, i) => pt(i, c.score)).join(" ")}" fill="rgba(229,107,140,.28)" stroke="#e56b8c" stroke-width="2.2"/>
+    ${criteria.map((c, i) => { const [x, y] = pt(i, c.score).split(","); return `<circle cx="${x}" cy="${y}" r="4" fill="#e56b8c" stroke="#fff" stroke-width="1.6"/>`; }).join("")}
+    ${labels.map((l, i) => `<text x="${labelPos[i][0]}" y="${labelPos[i][1]}" text-anchor="middle" font-size="12" font-weight="700" fill="#8a4a63">${l}</text>`).join("")}
+  </svg>`;
+}
+
+function renderReport(md) {
+  const { overall, target, code, criteria } = parseScores(md);
+  if (overall === null || criteria.length < 4) return `<div class="ai-result">${mdToHtml(md)}</div>`;
+  const pct = Math.min(overall, 9) / 9;
+  const circ = 2 * Math.PI * 52;
+  const gap = target ? Math.max(0, target - overall) : null;
+  const weakest = criteria.reduce((a, b) => (b.score < a.score ? b : a));
+  const strongest = criteria.reduce((a, b) => (b.score > a.score ? b : a));
+  const bodyStart = md.indexOf("## Vì sao");
+  const bodyMd = bodyStart > 0 ? md.slice(bodyStart) : md;
+  const scaleMarks = [0, 3, 5, 6, 7, 8, 9].map(v =>
+    `<span class="scale-mark" style="left:${v / 9 * 100}%">${v}</span>`).join("");
+  return `
+  <article class="report">
+    <header class="report-head">
+      <div class="report-avatar" role="img" aria-label="Béo"></div>
+      <div>
+        <p class="report-kicker">BÁO CÁO CHẤM BÀI · BÉO CHẤM BÀI</p>
+        <h2 class="report-title">Kết quả IELTS Writing ${code ? "· " + esc(code) : ""}</h2>
+        <p class="muted small">Chấm bởi Béo theo band descriptors IELTS 2023 · ${new Date().toLocaleDateString("vi-VN")} · ước tính luyện tập ±0.5</p>
+      </div>
+    </header>
+
+    <section class="report-hero">
+      <div class="score-ring">
+        <svg viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="52" fill="none" stroke="#fdeef4" stroke-width="13"/>
+          <circle cx="65" cy="65" r="52" fill="none" stroke="url(#ringGrad)" stroke-width="13"
+            stroke-linecap="round" stroke-dasharray="${(circ * pct).toFixed(1)} ${circ.toFixed(1)}"
+            transform="rotate(-90 65 65)"/>
+          <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f4a7c0"/><stop offset="1" stop-color="#c96ba0"/>
+          </linearGradient></defs>
+        </svg>
+        <div class="score-center"><strong>${overall.toFixed(1)}</strong><span>Overall band</span></div>
+      </div>
+      <div class="report-summary">
+        ${target ? `<p>🎯 Mục tiêu <strong>${target.toFixed(1)}</strong> · còn cách <strong>${gap.toFixed(1)} band</strong></p>` : ""}
+        <p>🌟 Mạnh nhất: <strong>${esc(strongest.name)} (${strongest.score})</strong></p>
+        <p>🌱 Cần chăm trước: <strong>${esc(weakest.name)} (${weakest.score})</strong></p>
+        <div class="band-scale">
+          <div class="band-scale-fill" style="width:${pct * 100}%"></div>
+          ${target ? `<div class="band-scale-target" style="left:${target / 9 * 100}%" title="Mục tiêu ${target}"></div>` : ""}
+          ${scaleMarks}
+        </div>
+        <p class="muted small">Thang band 0–9 · vạch tím là mục tiêu của Yến</p>
+      </div>
+      <div class="report-radar">${radarSvg(criteria, target)}
+        <p class="muted small" style="text-align:center">Radar 4 tiêu chí · nét đứt tím = mục tiêu</p>
+      </div>
+    </section>
+
+    <section class="criteria-grid">
+      ${criteria.map(c => `
+      <div class="criterion-card">
+        <div class="criterion-top"><h3>${esc(c.name)}</h3><span class="criterion-score">${c.score}</span></div>
+        <div class="bar"><i style="width:${c.score / 9 * 100}%"></i>
+          ${target ? `<b class="bar-target" style="left:${target / 9 * 100}%"></b>` : ""}</div>
+        ${c.subs.map(s => `
+          <div class="sub-row"><span>${esc(s.label)}</span>
+            <div class="sub-bar"><i style="width:${s.score / 9 * 100}%"></i></div>
+            <strong>${s.score}</strong></div>`).join("")}
+      </div>`).join("")}
+    </section>
+
+    <section class="report-body">${mdToHtml(bodyMd)}</section>
+    <footer class="report-foot">🐾 Béo chấm tận tay cho Hải Yến — band là ước tính luyện tập, không phải điểm IELTS chính thức.</footer>
+  </article>`;
+}
+
 /* ---------- lịch sử ---------- */
 function saveHistory(entry) {
   try {
@@ -157,6 +272,7 @@ els.dropZone.addEventListener("drop", e => {
 
 /* ---------- gửi cho Béo chấm qua GitHub Issue ---------- */
 const REPO = "yenduong0307/english-essay-grader";
+const SUBMIT_ENDPOINT = ""; // địa chỉ Cloudflare Worker gửi bài 1 nút bấm (Béo gắn khi cài xong)
 let pollTimer = null;
 
 function makeCode() {
@@ -202,7 +318,7 @@ async function pollForResult(code) {
     clearInterval(pollTimer); pollTimer = null;
     try { localStorage.removeItem("beo-grader-pending"); } catch (_) {}
     lastReportMd = graded.body;
-    els.result.innerHTML = `<div class="ai-result"><p>${mdToHtml(graded.body)}</p></div>
+    els.result.innerHTML = renderReport(graded.body) + `
       <p class="muted small">Kết quả cũng nằm tại <a href="${esc(issue.html_url)}" target="_blank" rel="noopener">issue #${issue.number} trên GitHub</a>.</p>`;
     els.actions.classList.remove("hidden");
     els.gradeStatus.textContent = "✓ Béo chấm xong rồi đó!";
@@ -222,7 +338,7 @@ function startPolling(code) {
   pollTimer = setInterval(() => pollForResult(code), 10000);
 }
 
-els.gradeBtn.addEventListener("click", () => {
+els.gradeBtn.addEventListener("click", async () => {
   const essay = els.essay.value.trim();
   const taskType = els.taskType.value;
   const target = parseFloat(els.targetBand.value);
@@ -247,12 +363,50 @@ els.gradeBtn.addEventListener("click", () => {
     `---`,
     `Béo ơi, chấm bài này cho Hải Yến nhé: band ước tính 4 tiêu chí, chỗ chưa ổn kèm options A/B (★ cách khuyên dùng), 3 việc sửa trước.`,
   ].join("\n");
+  try { localStorage.setItem("beo-grader-pending", code); } catch (_) {}
+
+  // Gửi 1 nút bấm qua Cloudflare Worker (không cần qua GitHub bấm Submit)
+  if (SUBMIT_ENDPOINT) {
+    let passcode = "";
+    try { passcode = localStorage.getItem("beo-grader-passcode") || ""; } catch (_) {}
+    if (!passcode) {
+      passcode = prompt("Nhập mật khẩu gửi bài của Yến (chỉ hỏi lần đầu, máy sẽ nhớ):") || "";
+      if (!passcode) { els.gradeStatus.textContent = "⚠ Chưa nhập mật khẩu nên Béo chưa gửi bài được."; return; }
+      try { localStorage.setItem("beo-grader-passcode", passcode); } catch (_) {}
+    }
+    els.gradeBtn.disabled = true;
+    els.gradeStatus.textContent = "Đang gửi bài cho Béo…";
+    try {
+      const r = await fetch(SUBMIT_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode, title, body }),
+      });
+      const out = await r.json().catch(() => ({}));
+      if (r.ok && out.ok) {
+        els.gradeStatus.textContent = "✓ Đã gửi bài cho Béo rồi! Chờ Béo chấm, kết quả tự hiện ở khung bên cạnh nhé.";
+        startPolling(code);
+        $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      if (out.error === "wrong_passcode") {
+        try { localStorage.removeItem("beo-grader-passcode"); } catch (_) {}
+        els.gradeStatus.textContent = "⚠ Sai mật khẩu gửi bài. Bấm gửi lại và nhập đúng mật khẩu nhé.";
+        return;
+      }
+      throw new Error("worker " + r.status);
+    } catch (_) {
+      els.gradeStatus.textContent = "⚠ Gửi tự động chưa được, Béo mở GitHub để bạn bấm Submit như cũ nhé.";
+    } finally {
+      els.gradeBtn.disabled = false;
+    }
+  }
+
   const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
   if (url.length > 7500) {
     els.gradeStatus.textContent = "⚠ Bài dài quá để gửi qua link GitHub. Bạn rút gọn bớt, hoặc gửi file trực tiếp cho Béo trong chat nhé.";
     return;
   }
-  try { localStorage.setItem("beo-grader-pending", code); } catch (_) {}
   window.open(url, "_blank");
   els.gradeStatus.textContent = "Đã mở GitHub — bấm Submit new issue ở đó để gửi bài cho Béo nhé.";
   startPolling(code);
@@ -271,6 +425,7 @@ $("downloadBtn").addEventListener("click", () => {
   a.click();
   URL.revokeObjectURL(a.href);
 });
+$("printBtn").addEventListener("click", () => window.print());
 $("clearBtn").addEventListener("click", () => {
   els.essay.value = ""; els.prompt.value = ""; els.fileStatus.textContent = "";
   refreshCounts();

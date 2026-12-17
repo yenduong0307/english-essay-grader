@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Béo Chấm Bài — English Essay Grader</title>
+<title>Béo Chấm Bài - English Essay Grader</title>
 <meta name="description" content="Chấm bài viết tiếng Anh / IELTS Writing: dán bài hoặc tải file lên, nhận band ước tính theo 4 tiêu chí và gợi ý sửa từng chỗ.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🐾</text></svg>"><text y='.9em' font-size='90'>🐱</text></svg>">
 </head>
 <body>
@@ -29,13 +29,13 @@
 <div class="hero">
   <div class="hero-text">
     <h2>Gửi bài cho Béo, Béo chấm tận tay 🐾</h2>
-    <p>Không máy tự động, không AI lạ — chính Béo đọc bài của Yến, bóc điểm từng tiêu chí con và chỉ rõ chỗ kéo band xuống.</p>
+    <p>Không máy tự động, không AI lạ - chính Béo đọc bài của Yến, bóc điểm từng tiêu chí con và chỉ rõ chỗ kéo band xuống.</p>
     <div class="chips">
       <span>🎯 Task Response</span><span>🧩 Coherence &amp; Cohesion</span>
       <span>🌸 Lexical Resource</span><span>✏️ Grammar Range &amp; Accuracy</span>
     </div>
   </div>
-  <div class="hero-cat" role="img" aria-label="Béo — mèo trắng đen mắt hai màu mặc áo Giáng sinh"></div>
+  <div class="hero-cat" role="img" aria-label="Béo - mèo trắng đen mắt hai màu mặc áo Giáng sinh"></div>
 </div>
 
 <nav class="main-tabs" role="tablist" aria-label="Chức năng chính">
@@ -85,7 +85,7 @@
       <div id="dropZone" class="drop-zone" tabindex="0">
         <p class="drop-icon">📄</p>
         <p><strong>Kéo thả file vào đây</strong> hoặc bấm để chọn</p>
-        <p class="muted">Hỗ trợ .txt, .md, .docx — file chỉ đọc ngay trên trình duyệt của bạn, không gửi đi đâu cả.</p>
+        <p class="muted">Hỗ trợ .txt, .md, .docx - file chỉ đọc ngay trên trình duyệt của bạn, không gửi đi đâu cả.</p>
         <input id="fileInput" type="file" accept=".txt,.md,.markdown,.docx,text/plain" hidden>
       </div>
       <p id="fileStatus" class="muted"></p>
@@ -101,7 +101,7 @@
     </div>
 
     <button id="gradeBtn" type="button" class="primary">🐱 Gửi cho Béo chấm</button>
-    <p class="muted small">Bấm nút này sẽ mở GitHub với bài của bạn đã điền sẵn — bạn bấm <strong>Submit new issue</strong> ở đó để xác nhận gửi (GitHub bắt xác nhận, Béo không bỏ qua được). Bài gửi sẽ hiện <strong>công khai</strong> trên GitHub của bạn. Béo nhận được sẽ tự chấm và kết quả hiện ngay tại trang này, thường trong vài phút.</p>
+    <p class="muted small">Bấm nút này sẽ mở GitHub với bài của bạn đã điền sẵn - bạn bấm <strong>Submit new issue</strong> ở đó để xác nhận gửi (GitHub bắt xác nhận, Béo không bỏ qua được). Bài gửi sẽ hiện <strong>công khai</strong> trên GitHub của bạn. Béo nhận được sẽ tự chấm và kết quả hiện ngay tại trang này, thường trong vài phút.</p>
     <p id="gradeStatus" class="muted" role="status"></p>
   </section>
 
@@ -111,7 +111,7 @@
       <h2>Kết quả chấm sẽ hiện ở đây</h2>
       <p class="muted">Dán bài hoặc tải file lên rồi bấm <strong>Gửi cho Béo chấm</strong>.<br>
       Chính Béo sẽ đọc và chấm theo 4 tiêu chí IELTS, chỉ chỗ đang kéo điểm xuống
-      và gợi ý sửa theo kiểu chọn A / B (★ là cách Béo khuyên dùng) — không phải máy chấm tự động.</p>
+      và gợi ý sửa theo kiểu chọn A / B (★ là cách Béo khuyên dùng) - không phải máy chấm tự động.</p>
     </div>
     <div id="result" class="hidden"></div>
     <div id="resultActions" class="row wrap gap hidden">
@@ -127,12 +127,12 @@
 </main>
 
 <footer>
-  <p>Band hiển thị là <strong>ước tính để luyện tập</strong>, không phải điểm IELTS chính thức — có thể lệch khoảng 0.5 band so với giám khảo thật.
+  <p>Band hiển thị là <strong>ước tính để luyện tập</strong>, không phải điểm IELTS chính thức - có thể lệch khoảng 0.5 band so với giám khảo thật.
   Phương pháp chấm dựa trên bộ skill <a href="https://github.com/nexaforgelab/english-skill" target="_blank" rel="noopener">nexaforgelab/english-skill</a>
   (ielts-writing-agent, writing-coach, proofreading-agent).</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

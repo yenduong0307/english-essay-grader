@@ -1,5 +1,5 @@
 "use strict";
-/* Béo Chấm Bài — English Essay Grader
+/* Béo Chấm Bài - English Essay Grader
    Phương pháp dựa trên nexaforgelab/english-skill:
    - ielts-writing-agent: chấm 4 tiêu chí Task Response / Coherence & Cohesion /
      Lexical Resource / Grammatical Range & Accuracy, kèm gợi ý cải thiện.
@@ -197,7 +197,7 @@ function renderReport(md) {
     </section>
 
     <section class="report-body">${mdToHtml(bodyMd)}</section>
-    <footer class="report-foot">🐾 Béo chấm tận tay cho Hải Yến — band là ước tính luyện tập, không phải điểm IELTS chính thức.</footer>
+    <footer class="report-foot">🐾 Béo chấm tận tay cho Hải Yến - band là ước tính luyện tập, không phải điểm IELTS chính thức.</footer>
   </article>`;
 }
 
@@ -214,7 +214,7 @@ function renderHistory() {
   try { h = JSON.parse(localStorage.getItem("beo-grader-history") || "[]"); } catch (_) {}
   $("historyBox").classList.toggle("hidden", !h.length);
   $("historyList").innerHTML = h.map(e =>
-    `<li>${esc(e.when)} — ${esc(e.task)}: <strong>${esc(e.band)}</strong> (${e.words} từ)</li>`).join("");
+    `<li>${esc(e.when)} - ${esc(e.task)}: <strong>${esc(e.band)}</strong> (${e.words} từ)</li>`).join("");
 }
 
 /* ---------- sự kiện chính ---------- */
@@ -319,7 +319,7 @@ async function pollForResult(code) {
     const issues = await r.json();
     const issue = issues.find(i => !i.pull_request && (i.title || "").includes(code));
     if (!issue) {
-      if (note()) note().textContent = "Béo chưa thấy bài — bạn đã bấm Submit new issue chưa? Trang sẽ tự kiểm tra lại sau 10 giây.";
+      if (note()) note().textContent = "Béo chưa thấy bài - bạn đã bấm Submit new issue chưa? Trang sẽ tự kiểm tra lại sau 10 giây.";
       return false;
     }
     if (note()) note().innerHTML = `Béo đã nhận bài rồi (issue #${issue.number}). Đang chấm, chờ chút nhé…`;
@@ -357,11 +357,11 @@ els.gradeBtn.addEventListener("click", async () => {
   const taskType = els.taskType.value;
   const target = parseFloat(els.targetBand.value);
   if (wordsOf(essay).length < 30) {
-    els.gradeStatus.textContent = "⚠ Bài ngắn quá (dưới 30 từ) — dán bài đầy đủ hoặc tải file lên trước nhé.";
+    els.gradeStatus.textContent = "⚠ Bài ngắn quá (dưới 30 từ) - dán bài đầy đủ hoặc tải file lên trước nhé.";
     return;
   }
   const code = makeCode();
-  const title = `[Chấm bài ${code}] ${TASK_LABEL[taskType]} — band mục tiêu ${target.toFixed(1)}`;
+  const title = `[Chấm bài ${code}] ${TASK_LABEL[taskType]} - band mục tiêu ${target.toFixed(1)}`;
   const body = [
     `**Mã bài:** ${code}`,
     `**Loại bài:** ${TASK_LABEL[taskType]}`,
@@ -422,7 +422,7 @@ els.gradeBtn.addEventListener("click", async () => {
     return;
   }
   window.open(url, "_blank");
-  els.gradeStatus.textContent = "Đã mở GitHub — bấm Submit new issue ở đó để gửi bài cho Béo nhé.";
+  els.gradeStatus.textContent = "Đã mở GitHub - bấm Submit new issue ở đó để gửi bài cho Béo nhé.";
   startPolling(code);
   $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
 });
@@ -454,7 +454,7 @@ Secondly, employers want workers who can do things immediately. If universities 
 
 In conclusion, I believe universities should focus more on practical skills, but they should not forget theoretical knowledge completely. A balance between the two is the best way for students and for society.`;
   refreshCounts();
-  els.gradeStatus.textContent = "Đã nạp bài mẫu (cố tình có vài lỗi) — bấm Chấm bài để xem Béo bắt lỗi nhé.";
+  els.gradeStatus.textContent = "Đã nạp bài mẫu (cố tình có vài lỗi) - bấm Chấm bài để xem Béo bắt lỗi nhé.";
 });
 
 /* ---------- đồng hồ luyện viết ---------- */
@@ -476,7 +476,7 @@ $("timerBtn").addEventListener("click", () => {
   timerId = setInterval(() => {
     timerLeft = Math.max(0, timerLeft - 1); showTimer();
     if (timerLeft === 0) { clearInterval(timerId); timerId = null; $("timerBtn").textContent = "▶ Bắt đầu";
-      els.gradeStatus.textContent = "⏰ Hết giờ luyện viết rồi — bấm Chấm bài thôi!"; }
+      els.gradeStatus.textContent = "⏰ Hết giờ luyện viết rồi - bấm Chấm bài thôi!"; }
   }, 1000);
 });
 $("timerReset").addEventListener("click", resetTimer);

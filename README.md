@@ -1,4 +1,4 @@
-# 🐱 Béo Chấm Bài — English Essay Grader
+# 🐱 Béo Chấm Bài - English Essay Grader
 
 Phần mềm web chấm bài viết tiếng Anh / IELTS Writing, làm cho Hải Yến.
 
@@ -18,9 +18,9 @@ Phần mềm web chấm bài viết tiếng Anh / IELTS Writing, làm cho Hải 
 
 Dựa trên bộ skill [nexaforgelab/english-skill](https://github.com/nexaforgelab/english-skill):
 
-- `ielts-writing-agent` — khung chấm 4 tiêu chí Task 1/Task 2 và gợi ý cải thiện.
-- `writing-coach` — chẩn đoán → điểm mạnh → chỗ cần sửa → kế hoạch nâng band.
-- `proofreading-agent` — quét lỗi, phân loại lỗi, giải thích và cho cách sửa.
+- `ielts-writing-agent` - khung chấm 4 tiêu chí Task 1/Task 2 và gợi ý cải thiện.
+- `writing-coach` - chẩn đoán → điểm mạnh → chỗ cần sửa → kế hoạch nâng band.
+- `proofreading-agent` - quét lỗi, phân loại lỗi, giải thích và cho cách sửa.
 
 ## Chạy ở máy mình
 
@@ -43,4 +43,4 @@ Trang web được đăng bằng GitHub Pages từ branch `main`, thư mục g�
 
 ## Giấy phép
 
-MIT — xem [LICENSE](LICENSE).
+MIT - xem [LICENSE](LICENSE).

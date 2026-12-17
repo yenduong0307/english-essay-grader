@@ -39,12 +39,17 @@ function mdToHtml(md) {
   const lines = esc(md).split("\n");
   const out = [];
   let i = 0;
-  const inline = (t) => t
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\[([^\]]{2,30})\]/g, '<span class="tag-chip">$1</span>')
-    .replace(/&quot;([^&]{8,}?)&quot;/g, '<mark class="hl-quote">"$1"</mark>')
-    .replace(/"([^"]{8,220}?)"/g, '<mark class="hl-quote">"$1"</mark>');
+  const inline = (t) => {
+    const stash = [];
+    const keep = (html) => "\u0001" + (stash.push(html) - 1) + "\u0002";
+    const r = t
+      .replace(/&quot;([^&]{8,220}?)&quot;/g, (_, q) => keep('<mark class="hl-quote">"' + q + '"</mark>'))
+      .replace(/"([^"]{8,220}?)"/g, (_, q) => keep('<mark class="hl-quote">"' + q + '"</mark>'))
+      .replace(/\[([^\]]{2,30})\]/g, (_, q) => keep('<span class="tag-chip">' + q + "</span>"))
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
+    return r.replace(/\u0001(\d+)\u0002/g, (_, n) => stash[Number(n)]);
+  };
   while (i < lines.length) {
     const line = lines[i];
     // bảng markdown

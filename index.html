@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Béo Chấm Bài — English Essay Grader</title>
+<meta name="description" content="Chấm bài viết tiếng Anh / IELTS Writing: dán bài hoặc tải file lên, nhận band ước tính theo 4 tiêu chí và gợi ý sửa từng chỗ.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-icon" aria-hidden="true">🐱</span>
+    <div>
+      <h1>Béo Chấm Bài</h1>
+      <p>English Essay Grader · IELTS Writing</p>
+    </div>
+  </div>
+  <div class="timer-box" title="Đồng hồ luyện viết: Task 1 = 20 phút, Task 2 = 40 phút">
+    <span id="timerDisplay">40:00</span>
+    <button id="timerBtn" type="button">▶ Bắt đầu</button>
+    <button id="timerReset" type="button">↺</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="card input-card">
+    <div class="row wrap gap">
+      <label class="field grow">
+        <span>Loại bài</span>
+        <select id="taskType">
+          <option value="task2" selected>IELTS Writing Task 2 (≥ 250 từ)</option>
+          <option value="task1">IELTS Writing Task 1 (≥ 150 từ)</option>
+          <option value="essay">Bài luận tiếng Anh thông thường / General essay</option>
+          <option value="email">Email / thư</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Band mục tiêu</span>
+        <select id="targetBand">
+          <option>6.0</option><option>6.5</option><option selected>7.0</option>
+          <option>7.5</option><option>8.0</option><option>8.5</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Đề bài <small>(không bắt buộc, nhưng có đề thì chấm Task Response chuẩn hơn)</small></span>
+      <textarea id="promptInput" rows="3" placeholder="Ví dụ: Some people believe that universities should focus on teaching practical skills rather than theoretical knowledge. To what extent do you agree or disagree?"></textarea>
+    </label>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="paste" type="button">✍️ Dán bài viết</button>
+      <button class="tab" data-tab="upload" type="button">📄 Tải file lên</button>
+    </div>
+
+    <div id="tab-paste" class="tab-panel">
+      <label class="field">
+        <span>Bài viết của bạn</span>
+        <textarea id="essayInput" rows="16" placeholder="Paste bài viết tiếng Anh vào đây…"></textarea>
+      </label>
+    </div>
+
+    <div id="tab-upload" class="tab-panel hidden">
+      <div id="dropZone" class="drop-zone" tabindex="0">
+        <p class="drop-icon">📄</p>
+        <p><strong>Kéo thả file vào đây</strong> hoặc bấm để chọn</p>
+        <p class="muted">Hỗ trợ .txt, .md, .docx — file chỉ đọc ngay trên trình duyệt của bạn, không gửi đi đâu cả.</p>
+        <input id="fileInput" type="file" accept=".txt,.md,.markdown,.docx,text/plain" hidden>
+      </div>
+      <p id="fileStatus" class="muted"></p>
+    </div>
+
+    <div class="row wrap gap stats-line">
+      <span id="wordCount">0 từ</span>
+      <span id="paraCount">0 đoạn</span>
+      <span id="minWordsHint" class="muted"></span>
+      <span class="spacer"></span>
+      <button id="sampleBtn" type="button" class="ghost">Bài mẫu để thử</button>
+      <button id="clearBtn" type="button" class="ghost">Xóa hết</button>
+    </div>
+
+    <details class="ai-box">
+      <summary>🤖 Chế độ AI chấm sâu hơn (tùy chọn — cần API key của bạn)</summary>
+      <p class="muted small">
+        Không có key vẫn chấm được bằng bộ phân tích có sẵn trong trang.
+        Nếu bạn có API key tương thích OpenAI, dán vào đây để AI chấm chi tiết từng câu.
+        Key chỉ lưu trên trình duyệt của bạn (nếu bạn tick lưu), không gửi về máy chủ nào khác ngoài địa chỉ API bạn nhập.
+      </p>
+      <div class="row wrap gap">
+        <label class="field grow">
+          <span>API key</span>
+          <input id="apiKey" type="password" placeholder="sk-…" autocomplete="off">
+        </label>
+        <label class="field grow">
+          <span>Địa chỉ API</span>
+          <input id="apiBase" type="url" value="https://api.openai.com/v1">
+        </label>
+        <label class="field">
+          <span>Model</span>
+          <input id="apiModel" type="text" value="gpt-4o-mini">
+        </label>
+      </div>
+      <label class="check"><input id="saveKey" type="checkbox"> Lưu key trên trình duyệt này</label>
+    </details>
+
+    <button id="gradeBtn" type="button" class="primary">🐱 Chấm bài cho tôi</button>
+    <p id="gradeStatus" class="muted" role="status"></p>
+  </section>
+
+  <section class="card result-card" id="resultCard">
+    <div id="emptyResult" class="empty">
+      <p class="empty-icon">📝</p>
+      <h2>Kết quả chấm sẽ hiện ở đây</h2>
+      <p class="muted">Dán bài hoặc tải file lên rồi bấm <strong>Chấm bài cho tôi</strong>.<br>
+      Bạn sẽ nhận band ước tính theo 4 tiêu chí IELTS, chỗ nào đang kéo điểm xuống,
+      và gợi ý sửa theo kiểu chọn A / B (★ là cách Béo khuyên dùng).</p>
+    </div>
+    <div id="result" class="hidden"></div>
+    <div id="resultActions" class="row wrap gap hidden">
+      <button id="copyBtn" type="button" class="ghost">📋 Copy kết quả</button>
+      <button id="downloadBtn" type="button" class="ghost">⬇ Tải báo cáo (.md)</button>
+    </div>
+    <details id="historyBox" class="hidden">
+      <summary>Lịch sử chấm trên máy này</summary>
+      <ul id="historyList"></ul>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <p>Band hiển thị là <strong>ước tính để luyện tập</strong>, không phải điểm IELTS chính thức — có thể lệch khoảng 0.5 band so với giám khảo thật.
+  Phương pháp chấm dựa trên bộ skill <a href="https://github.com/nexaforgelab/english-skill" target="_blank" rel="noopener">nexaforgelab/english-skill</a>
+  (ielts-writing-agent, writing-coach, proofreading-agent).</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -150,14 +150,14 @@ async function pollForResult(code) {
     const issues = await r.json();
     const issue = issues.find(i => !i.pull_request && (i.title || "").includes(code));
     if (!issue) {
-      if (note()) note().textContent = "Béo chưa thấy bài — bạn đã bấm Submit new issue chưa? Trang sẽ tự kiểm tra lại sau 20 giây.";
+      if (note()) note().textContent = "Béo chưa thấy bài — bạn đã bấm Submit new issue chưa? Trang sẽ tự kiểm tra lại sau 10 giây.";
       return false;
     }
     if (note()) note().innerHTML = `Béo đã nhận bài rồi (issue #${issue.number}). Đang chấm, chờ chút nhé…`;
     const cr = await fetch(issue.comments_url);
     if (!cr.ok) return false;
     const comments = await cr.json();
-    const graded = comments.find(c => (c.body || "").includes("BÉO ĐÃ CHẤM"));
+    const graded = [...comments].reverse().find(c => (c.body || "").includes("BÉO ĐÃ CHẤM"));
     if (!graded) return false;
     clearInterval(pollTimer); pollTimer = null;
     try { localStorage.removeItem("beo-grader-pending"); } catch (_) {}
@@ -170,7 +170,7 @@ async function pollForResult(code) {
       band: "Béo chấm", words: wordsOf(els.essay.value).length });
     return true;
   } catch (_) {
-    if (note()) note().textContent = "Chưa kiểm tra được (mạng/GitHub bận), trang sẽ thử lại sau 20 giây.";
+    if (note()) note().textContent = "Chưa kiểm tra được (mạng/GitHub bận), trang sẽ thử lại sau 10 giây.";
     return false;
   }
 }
@@ -179,7 +179,7 @@ function startPolling(code) {
   showWaiting(code);
   clearInterval(pollTimer);
   pollForResult(code);
-  pollTimer = setInterval(() => pollForResult(code), 20000);
+  pollTimer = setInterval(() => pollForResult(code), 10000);
 }
 
 els.gradeBtn.addEventListener("click", () => {
@@ -275,6 +275,19 @@ $("timerReset").addEventListener("click", resetTimer);
 /* ---------- khởi tạo ---------- */
 refreshCounts(); resetTimer(); renderHistory();
 try {
-  const pending = localStorage.getItem("beo-grader-pending");
-  if (pending) startPolling(pending);
+  const codeFromUrl = new URLSearchParams(location.search).get("code");
+  const pending = codeFromUrl || localStorage.getItem("beo-grader-pending");
+  if (pending) {
+    startPolling(pending.toUpperCase());
+  } else {
+    // Mở lại trang mà không còn mã chờ: tự hiện kết quả bài gần nhất Béo đã chấm
+    fetch(`https://api.github.com/repos/${REPO}/issues?state=all&per_page=10&sort=created&direction=desc`)
+      .then(r => r.ok ? r.json() : [])
+      .then(issues => {
+        const latest = issues.find(i => !i.pull_request && (i.title || "").startsWith("[Chấm bài"));
+        const m = latest && latest.title.match(/BEO-[A-Z0-9]{6}/);
+        if (m) startPolling(m[0]);
+      })
+      .catch(() => {});
+  }
 } catch (_) {}

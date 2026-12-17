@@ -326,7 +326,7 @@ function showWaiting(code, switchTab = true) {
       <p class="empty-icon">🐱</p>
       <h2>Đang chờ Béo chấm…</h2>
       <p class="muted">Mã bài của bạn: <strong>${esc(code)}</strong><br>
-      Nhớ bấm <strong>Submit new issue</strong> ở tab GitHub vừa mở thì Béo mới nhận được bài nhé.
+      Bài đã bay thẳng tới Béo rồi, không cần bấm thêm gì nữa đâu.
       Chấm xong kết quả sẽ tự hiện ở đây, bạn cứ để trang này mở.
       Xem các bài đã gửi tại <a href="https://github.com/${REPO}/issues" target="_blank" rel="noopener">GitHub Issues</a>.</p>
       <p class="muted" id="pollNote">Đang kiểm tra…</p>
@@ -341,7 +341,7 @@ async function pollForResult(code) {
     const issues = await r.json();
     const issue = issues.find(i => !i.pull_request && (i.title || "").includes(code));
     if (!issue) {
-      if (note()) note().textContent = "Béo chưa thấy bài - bạn đã bấm Submit new issue chưa? Trang sẽ tự kiểm tra lại sau 10 giây.";
+      if (note()) note().textContent = "Béo đang nhận bài, trang sẽ tự kiểm tra lại sau 10 giây.";
       return false;
     }
     if (note()) note().innerHTML = `Béo đã nhận bài rồi (issue #${issue.number}). Đang chấm, chờ chút nhé…`;

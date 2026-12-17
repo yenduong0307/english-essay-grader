@@ -41,7 +41,10 @@ function mdToHtml(md) {
   let i = 0;
   const inline = (t) => t
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/`([^`]+)`/g, "<code>$1</code>");
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]{2,30})\]/g, '<span class="tag-chip">$1</span>')
+    .replace(/&quot;([^&]{8,}?)&quot;/g, '<mark class="hl-quote">"$1"</mark>')
+    .replace(/"([^"]{8,220}?)"/g, '<mark class="hl-quote">"$1"</mark>');
   while (i < lines.length) {
     const line = lines[i];
     // bảng markdown
@@ -71,13 +74,27 @@ function mdToHtml(md) {
     if (/^\s*-\s/.test(line)) {
       const buf = [];
       while (i < lines.length && /^\s*-\s/.test(lines[i])) { buf.push(lines[i].replace(/^\s*-\s/, "")); i++; }
-      out.push("<ul>" + buf.map(b => `<li>${inline(b)}</li>`).join("") + "</ul>");
+      out.push("<ul>" + buf.map(b => `<li class="${b.includes("★") ? "opt-star" : ""}">${inline(b)}</li>`).join("") + "</ul>");
       continue;
     }
     if (/^\s*\d+\.\s/.test(line)) {
-      const buf = [];
-      while (i < lines.length && /^\s*\d+\.\s/.test(lines[i])) { buf.push(lines[i].replace(/^\s*\d+\.\s/, "")); i++; }
-      out.push("<ol>" + buf.map(b => `<li>${inline(b)}</li>`).join("") + "</ol>");
+      let html = '<ol class="review-list">';
+      while (i < lines.length && /^\s*\d+\.\s/.test(lines[i])) {
+        const num = lines[i].match(/^\s*(\d+)\./)[1];
+        html += `<li value="${num}"><div class="review-head">${inline(lines[i].replace(/^\s*\d+\.\s/, ""))}</div>`;
+        i++;
+        const subs = [];
+        while (i < lines.length && (/^\s*-\s/.test(lines[i]) || lines[i].trim() === "")) {
+          if (/^\s*-\s/.test(lines[i])) subs.push(lines[i].replace(/^\s*-\s/, ""));
+          i++;
+          if (i < lines.length && /^\s*\d+\.\s/.test(lines[i])) break;
+          if (subs.length && i < lines.length && lines[i].trim() !== "" && !/^\s*-\s/.test(lines[i])) break;
+        }
+        if (subs.length) html += "<ul>" + subs.map(b =>
+          `<li class="${b.includes("★") ? "opt-star" : "opt-alt"}">${inline(b)}</li>`).join("") + "</ul>";
+        html += "</li>";
+      }
+      out.push(html + "</ol>");
       continue;
     }
     if (line.trim()) out.push(`<p>${inline(line)}</p>`);

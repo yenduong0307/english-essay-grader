@@ -223,3 +223,17 @@ footer{max-width:1040px;margin:6px auto 30px;padding:0 20px;color:var(--muted);f
   box-shadow:0 12px 28px rgba(229,107,140,.4)}
 .tab-badge{color:#ffe08a;font-size:22px;line-height:0;vertical-align:middle}
 @media print{.main-tabs{display:none!important}#resultCard{display:block!important}}
+
+/* highlight phần đánh giá */
+.hl-quote{background:linear-gradient(180deg,transparent 55%,#ffd9e6 55%);color:#7a3350;
+  padding:0 2px;border-radius:3px;font-weight:600}
+.tag-chip{display:inline-block;background:#f3e8fb;color:#7c4d9e;border:1px solid #e0cdf2;
+  border-radius:999px;padding:0 9px;font-size:12px;font-weight:700;vertical-align:1px}
+.review-list>li{margin:14px 0;padding:12px 14px;background:#fff;border:1.5px solid var(--border);
+  border-radius:16px;list-style-position:inside}
+.review-list>li::marker{font-family:"Baloo 2",cursive;font-weight:800;color:var(--pink-deep);font-size:17px}
+.review-head{display:inline;line-height:1.65}
+.review-list ul{margin:8px 0 2px;padding-left:18px}
+.opt-star{background:#fdf0f5;border:1.5px solid #f6c3d5;border-radius:12px;padding:7px 11px;
+  margin:6px 0;list-style:none;font-weight:600;color:#7a3350}
+.opt-alt{color:var(--muted);margin:5px 0}

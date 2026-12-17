@@ -165,7 +165,7 @@ function renderReport(md) {
             <stop offset="0" stop-color="#f4a7c0"/><stop offset="1" stop-color="#c96ba0"/>
           </linearGradient></defs>
         </svg>
-        <div class="score-center"><strong>${overall.toFixed(1)}</strong><span>Overall band</span></div>
+        <div class="score-center"><strong>${overall.toFixed(1)}</strong><span>Overall</span></div>
       </div>
       <div class="report-summary">
         ${target ? `<p>🎯 Mục tiêu <strong>${target.toFixed(1)}</strong> · còn cách <strong>${gap.toFixed(1)} band</strong></p>` : ""}

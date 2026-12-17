@@ -180,8 +180,8 @@ footer{max-width:1040px;margin:6px auto 30px;padding:0 20px;color:var(--muted);f
 @media(max-width:640px){.report-hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
 .score-ring{position:relative;width:130px;height:130px}
 .score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.score-center strong{font-family:"Baloo 2",cursive;font-size:42px;line-height:1;color:var(--pink-deep)}
-.score-center span{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.score-center strong{font-family:"Baloo 2",cursive;font-size:44px;line-height:1;color:var(--pink-deep);user-select:none}
+.score-center span{font-size:12px;color:var(--muted);letter-spacing:2.5px;text-transform:uppercase;white-space:nowrap;user-select:none;margin-top:3px}
 .report-summary p{margin:6px 0}
 .band-scale{position:relative;height:14px;border-radius:999px;margin:16px 0 20px;
   background:linear-gradient(90deg,#fdeef4,#f7c8d3,#cfc4e8,#b9d9ee)}

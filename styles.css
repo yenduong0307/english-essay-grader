@@ -50,7 +50,7 @@ a:hover{text-decoration:underline}
 
 /* ---------- banner giới thiệu ---------- */
 .hero{
-  max-width:1280px;margin:22px auto 0;padding:26px 30px;position:relative;overflow:hidden;
+  max-width:1040px;margin:22px auto 0;padding:26px 30px;position:relative;overflow:hidden;
   display:flex;align-items:center;gap:20px;
   background:linear-gradient(115deg,#fff 0%,var(--pink-soft) 45%,var(--lav-soft) 78%,var(--blue-soft) 100%);
   border:1.5px solid var(--border);border-radius:32px;box-shadow:var(--shadow);
@@ -79,8 +79,8 @@ a:hover{text-decoration:underline}
 @media(max-width:720px){.hero-cat{display:none}.hero{padding:22px}}
 
 /* ---------- bố cục chính ---------- */
-.layout{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;max-width:1280px;margin:20px auto;padding:0 16px}
-@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.layout{display:block;max-width:1040px;margin:18px auto;padding:0 16px}
+
 .card{
   background:rgba(255,255,255,.94);border:1.5px solid var(--border);
   border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;
@@ -166,7 +166,7 @@ textarea:focus,input:focus,select:focus{
 #historyBox{margin-top:18px;border-top:1.5px dotted var(--border);padding-top:12px}
 #historyBox summary{cursor:pointer;font-weight:600;color:#8a4a63}
 #historyList{line-height:1.8}
-footer{max-width:1280px;margin:6px auto 30px;padding:0 20px;color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
+footer{max-width:1040px;margin:6px auto 30px;padding:0 20px;color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
 
 /* ---------- report báo cáo ---------- */
 .report{background:linear-gradient(180deg,#fff,#fffafc);border:1.5px solid var(--border);border-radius:22px;padding:20px}
@@ -176,7 +176,7 @@ footer{max-width:1280px;margin:6px auto 30px;padding:0 20px;color:var(--muted);f
 .report-kicker{margin:0;font-size:11px;letter-spacing:2px;font-weight:700;color:var(--mlbb)}
 .report-title{margin:2px 0;font-family:"Baloo 2",cursive;font-size:23px;color:#8a4a63;border:0!important;padding:0!important}
 .report-head p{margin:2px 0}
-.report-hero{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;margin:18px 0}
+.report-hero{display:grid;grid-template-columns:auto minmax(260px,1fr) auto;gap:26px;align-items:center;margin:20px 0}
 @media(max-width:640px){.report-hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
 .score-ring{position:relative;width:130px;height:130px}
 .score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -212,3 +212,14 @@ footer{max-width:1280px;margin:6px auto 30px;padding:0 20px;color:var(--muted);f
   .layout{grid-template-columns:1fr;margin:0;padding:0}
   .result-card{border:0;box-shadow:none;padding:0}
 }
+
+/* ---------- 2 tab chính ---------- */
+.main-tabs{display:flex;gap:10px;justify-content:center;max-width:1040px;margin:20px auto 0;padding:0 16px}
+.main-tab{flex:1;max-width:340px;border:2px solid var(--border);background:rgba(255,255,255,.9);
+  border-radius:999px;padding:15px 20px;cursor:pointer;font:inherit;font-family:"Baloo 2",cursive;
+  font-size:19px;font-weight:700;color:#a14d6d;transition:.18s;box-shadow:0 6px 18px rgba(229,107,140,.12)}
+.main-tab:hover{transform:translateY(-2px)}
+.main-tab.active{background:linear-gradient(120deg,#f4a7c0,var(--pink-deep) 60%,#c96ba0);color:#fff;border-color:transparent;
+  box-shadow:0 12px 28px rgba(229,107,140,.4)}
+.tab-badge{color:#ffe08a;font-size:22px;line-height:0;vertical-align:middle}
+@media print{.main-tabs{display:none!important}#resultCard{display:block!important}}

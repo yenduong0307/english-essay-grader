@@ -270,6 +270,18 @@ els.dropZone.addEventListener("drop", e => {
 });
 
 
+
+/* ---------- 2 tab chính: Gửi bài / Kết quả ---------- */
+function showMainTab(name) {
+  document.querySelectorAll(".main-tab").forEach(t =>
+    t.classList.toggle("active", t.dataset.mainTab === name));
+  $("panel-send").classList.toggle("hidden", name !== "send");
+  $("resultCard").classList.toggle("hidden", name !== "result");
+  if (name === "result") $("resultBadge").classList.add("hidden");
+}
+document.querySelectorAll(".main-tab").forEach(tab =>
+  tab.addEventListener("click", () => showMainTab(tab.dataset.mainTab)));
+
 /* ---------- gửi cho Béo chấm qua GitHub Issue ---------- */
 const REPO = "yenduong0307/english-essay-grader";
 const SUBMIT_ENDPOINT = ""; // địa chỉ Cloudflare Worker gửi bài 1 nút bấm (Béo gắn khi cài xong)
@@ -282,7 +294,8 @@ function makeCode() {
   return "BEO-" + c;
 }
 
-function showWaiting(code) {
+function showWaiting(code, switchTab = true) {
+  if (switchTab) showMainTab("result");
   els.empty.classList.add("hidden");
   els.result.classList.remove("hidden");
   els.actions.classList.add("hidden");
@@ -322,6 +335,7 @@ async function pollForResult(code) {
       <p class="muted small">Kết quả cũng nằm tại <a href="${esc(issue.html_url)}" target="_blank" rel="noopener">issue #${issue.number} trên GitHub</a>.</p>`;
     els.actions.classList.remove("hidden");
     els.gradeStatus.textContent = "✓ Béo chấm xong rồi đó!";
+    if ($("resultCard").classList.contains("hidden")) $("resultBadge").classList.remove("hidden");
     saveHistory({ when: new Date().toLocaleString("vi-VN"), task: TASK_LABEL[els.taskType.value],
       band: "Béo chấm", words: wordsOf(els.essay.value).length });
     return true;
@@ -331,8 +345,8 @@ async function pollForResult(code) {
   }
 }
 
-function startPolling(code) {
-  showWaiting(code);
+function startPolling(code, switchTab = true) {
+  showWaiting(code, switchTab);
   clearInterval(pollTimer);
   pollForResult(code);
   pollTimer = setInterval(() => pollForResult(code), 10000);
@@ -481,7 +495,7 @@ try {
       .then(issues => {
         const latest = issues.find(i => !i.pull_request && (i.title || "").startsWith("[Chấm bài"));
         const m = latest && latest.title.match(/BEO-[A-Z0-9]{6}/);
-        if (m) startPolling(m[0]);
+        if (m) startPolling(m[0], false);
       })
       .catch(() => {});
   }

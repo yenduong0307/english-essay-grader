@@ -39,7 +39,8 @@ python3 -m http.server 8000
 | `index.html` | Giao diện |
 | `styles.css` | Trang trí (tông hồng sữa) |
 | `app.js` | Bộ phân tích chấm bài + chế độ AI + đọc file |
-| `.github/workflows/pages.yml` | Tự động đăng lên GitHub Pages mỗi khi push |
+
+Trang web được đăng bằng GitHub Pages từ branch `main`, thư mục gốc.
 
 ## Giấy phép
 

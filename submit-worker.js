@@ -6,7 +6,6 @@
 // 2. Vào Settings -> Variables and Secrets, thêm:
 //    - GITHUB_TOKEN (Secret): fine-grained token chỉ cấp quyền Issues: Read and write
 //      cho đúng repo yenduong0307/english-essay-grader (tạo tại github.com/settings/tokens?type=beta)
-//    - PASSCODE (Secret): mật khẩu riêng của Hải Yến, web sẽ hỏi 1 lần rồi nhớ trên máy.
 // 3. Gửi địa chỉ worker (dạng https://ten-worker.tai-khoan.workers.dev) cho Béo,
 //    Béo gắn vào web là xong.
 
@@ -50,9 +49,6 @@ export default {
 
     let data;
     try { data = await request.json(); } catch { return new Response("Bad JSON", { status: 400, headers: cors }); }
-    if (!env.PASSCODE || data.passcode !== env.PASSCODE)
-      return new Response(JSON.stringify({ error: "wrong_passcode" }), { status: 401, headers: { ...cors, "Content-Type": "application/json" } });
-
     const title = String(data.title || "").slice(0, 200);
     const body = String(data.body || "").slice(0, 60000);
     if (!title.startsWith("[Chấm bài BEO-") || body.length < 100)

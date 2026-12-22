@@ -416,31 +416,19 @@ els.gradeBtn.addEventListener("click", async () => {
 
   // Gửi 1 nút bấm qua Cloudflare Worker (không cần qua GitHub bấm Submit)
   if (SUBMIT_ENDPOINT) {
-    let passcode = "";
-    try { passcode = localStorage.getItem("beo-grader-passcode") || ""; } catch (_) {}
-    if (!passcode) {
-      passcode = prompt("Nhập mật khẩu gửi bài của Yến (chỉ hỏi lần đầu, máy sẽ nhớ):") || "";
-      if (!passcode) { els.gradeStatus.textContent = "⚠ Chưa nhập mật khẩu nên Béo chưa gửi bài được."; return; }
-      try { localStorage.setItem("beo-grader-passcode", passcode); } catch (_) {}
-    }
     els.gradeBtn.disabled = true;
     els.gradeStatus.textContent = "Đang gửi bài cho Béo…";
     try {
       const r = await fetch(SUBMIT_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passcode, title, body }),
+        body: JSON.stringify({ title, body }),
       });
       const out = await r.json().catch(() => ({}));
       if (r.ok && out.ok) {
         els.gradeStatus.textContent = "✓ Đã gửi bài cho Béo rồi! Chờ Béo chấm, kết quả tự hiện ở khung bên cạnh nhé.";
         startPolling(code);
         $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
-      if (out.error === "wrong_passcode") {
-        try { localStorage.removeItem("beo-grader-passcode"); } catch (_) {}
-        els.gradeStatus.textContent = "⚠ Sai mật khẩu gửi bài. Bấm gửi lại và nhập đúng mật khẩu nhé.";
         return;
       }
       throw new Error("worker " + r.status);

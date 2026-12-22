@@ -17,10 +17,10 @@ const els = {
   result: $("result"), empty: $("emptyResult"), actions: $("resultActions"),
 };
 
-const MIN_WORDS = { task2: 250, task1: 150, essay: 150, email: 80 };
+const MIN_WORDS = { task2: 250, task1: 150, c1: 500, essay: 150, email: 80 };
 const TASK_LABEL = {
   task2: "IELTS Writing Task 2", task1: "IELTS Writing Task 1",
-  essay: "General essay", email: "Email / letter",
+  c1: "Writing C1 (500-600 từ)", essay: "General essay", email: "Email / letter",
 };
 
 /* ---------- tiện ích ---------- */
@@ -489,7 +489,7 @@ function showTimer() {
 }
 function resetTimer() {
   clearInterval(timerId); timerId = null;
-  timerLeft = (els.taskType.value === "task1" ? 20 : 40) * 60;
+  timerLeft = (els.taskType.value === "task1" ? 20 : els.taskType.value === "c1" ? 60 : 40) * 60;
   $("timerBtn").textContent = "▶ Bắt đầu";
   showTimer();
 }

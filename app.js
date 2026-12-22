@@ -43,6 +43,7 @@ function mdToHtml(md) {
     const stash = [];
     const keep = (html) => "\u0001" + (stash.push(html) - 1) + "\u0002";
     const r = t
+      .replace(/\[UP\](.+?)\[\/UP\]/g, (_, q) => keep('<span class="upgraded">' + q + "</span>"))
       .replace(/&quot;([^&]{8,220}?)&quot;/g, (_, q) => keep('<mark class="hl-quote">"' + q + '"</mark>'))
       .replace(/"([^"]{8,220}?)"/g, (_, q) => keep('<mark class="hl-quote">"' + q + '"</mark>'))
       .replace(/\[([^\]]{2,30})\]/g, (_, q) => keep('<span class="tag-chip">' + q + "</span>"))

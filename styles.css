@@ -237,3 +237,5 @@ footer{max-width:1040px;margin:6px auto 30px;padding:0 20px;color:var(--muted);f
 .opt-star{background:#fdf0f5;border:1.5px solid #f6c3d5;border-radius:12px;padding:7px 11px;
   margin:6px 0;list-style:none;font-weight:600;color:#7a3350}
 .opt-alt{color:var(--muted);margin:5px 0}
+
+.upgraded{color:#7c3aed;font-weight:650;background:#f1eaff;border-radius:6px;padding:0 4px}
